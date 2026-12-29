@@ -1,0 +1,214 @@
+{
+  "features": [
+    "HighBP",
+    "HighChol",
+    "CholCheck",
+    "BMI",
+    "Smoker",
+    "Stroke",
+    "HeartDiseaseorAttack",
+    "PhysActivity",
+    "Fruits",
+    "Veggies",
+    "HvyAlcoholConsump",
+    "AnyHealthcare",
+    "NoDocbcCost",
+    "GenHlth",
+    "MentHlth",
+    "PhysHlth",
+    "DiffWalk",
+    "Sex",
+    "Age",
+    "Education",
+    "Income"
+  ],
+  "target": "Diabetes_012",
+  "class_labels": {
+    "0": "No diabetes",
+    "1": "Prediabetes",
+    "2": "Diabetes"
+  },
+  "dataset_rows_used": 253680,
+  "train_rows": 202944,
+  "test_rows": 50736,
+  "class_distribution": {
+    "0": 213703,
+    "1": 4631,
+    "2": 35346
+  },
+  "class_distribution_percent": {
+    "0": 84.24116997792494,
+    "1": 1.8255282245348472,
+    "2": 13.933301797540206
+  },
+  "metrics": {
+    "MLP": {
+      "accuracy": 0.8486676127404604,
+      "precision_macro": 0.4702149813454626,
+      "recall_macro": 0.38692816067245855,
+      "f1_macro": 0.3972890062849889,
+      "classification_report": {
+        "No diabetes": {
+          "precision": 0.8634671849799429,
+          "recall": 0.9770244027982499,
+          "f1-score": 0.9167425880596687,
+          "support": 42741.0
+        },
+        "Prediabetes": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 926.0
+        },
+        "Diabetes": {
+          "precision": 0.5471777590564448,
+          "recall": 0.18376007921912577,
+          "f1-score": 0.2751244307952981,
+          "support": 7069.0
+        },
+        "accuracy": 0.8486676127404604,
+        "macro avg": {
+          "precision": 0.4702149813454626,
+          "recall": 0.38692816067245855,
+          "f1-score": 0.3972890062849889,
+          "support": 50736.0
+        },
+        "weighted avg": {
+          "precision": 0.8036394381109616,
+          "recall": 0.8486676127404604,
+          "f1-score": 0.8106147421466071,
+          "support": 50736.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          41759,
+          0,
+          982
+        ],
+        [
+          833,
+          0,
+          93
+        ],
+        [
+          5770,
+          0,
+          1299
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.7538434247871334,
+      "precision_macro": 0.4283607344222015,
+      "recall_macro": 0.49181629455908804,
+      "f1_macro": 0.43857099187261933,
+      "classification_report": {
+        "No diabetes": {
+          "precision": 0.9291993545874367,
+          "recall": 0.7814744624599331,
+          "f1-score": 0.848958531904889,
+          "support": 42741.0
+        },
+        "Prediabetes": {
+          "precision": 0.01517706576728499,
+          "recall": 0.009719222462203024,
+          "f1-score": 0.01184990125082291,
+          "support": 926.0
+        },
+        "Diabetes": {
+          "precision": 0.3407057829118828,
+          "recall": 0.684255198755128,
+          "f1-score": 0.4549045424621461,
+          "support": 7069.0
+        },
+        "accuracy": 0.7538434247871334,
+        "macro avg": {
+          "precision": 0.4283607344222015,
+          "recall": 0.49181629455908804,
+          "f1-score": 0.43857099187261933,
+          "support": 50736.0
+        },
+        "weighted avg": {
+          "precision": 0.8305229572044749,
+          "recall": 0.7538434247871334,
+          "f1-score": 0.7787769991991887,
+          "support": 50736.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          33401,
+          474,
+          8866
+        ],
+        [
+          423,
+          9,
+          494
+        ],
+        [
+          2122,
+          110,
+          4837
+        ]
+      ]
+    },
+    "XGBoost": {
+      "accuracy": 0.6317013560391044,
+      "precision_macro": 0.442514216538217,
+      "recall_macro": 0.5206764036882006,
+      "f1_macro": 0.42128238351434333,
+      "classification_report": {
+        "No diabetes": {
+          "precision": 0.954323400097704,
+          "recall": 0.639877401090288,
+          "f1-score": 0.7660891609126178,
+          "support": 42741.0
+        },
+        "Prediabetes": {
+          "precision": 0.029827999129109516,
+          "recall": 0.2958963282937365,
+          "f1-score": 0.05419303797468354,
+          "support": 926.0
+        },
+        "Diabetes": {
+          "precision": 0.3433912503878374,
+          "recall": 0.6262554816805772,
+          "f1-score": 0.4435649516557287,
+          "support": 7069.0
+        },
+        "accuracy": 0.6317013560391044,
+        "macro avg": {
+          "precision": 0.442514216538217,
+          "recall": 0.5206764036882006,
+          "f1-score": 0.42128238351434333,
+          "support": 50736.0
+        },
+        "weighted avg": {
+          "precision": 0.8523295080369195,
+          "recall": 0.6317013560391044,
+          "f1-score": 0.7081591024713241,
+          "support": 50736.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          27349,
+          7334,
+          8058
+        ],
+        [
+          245,
+          274,
+          407
+        ],
+        [
+          1064,
+          1578,
+          4427
+        ]
+      ]
+    }
+  }
+}
