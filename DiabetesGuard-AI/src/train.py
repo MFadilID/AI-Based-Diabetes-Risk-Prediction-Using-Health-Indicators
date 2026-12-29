@@ -53,6 +53,22 @@ def main():
     X, y = X.loc[valid].copy(), y.loc[valid].astype(int)
     if X.empty:
         raise ValueError("Dataset tidak memiliki baris target valid (0, 1, 2).")
+    if not X.columns.tolist():
+        raise ValueError("Dataset tidak memiliki kolom fitur untuk training.")
+    missing_columns = X.columns[X.isna().all()].tolist()
+    if missing_columns:
+        raise ValueError(
+            "Kolom fitur berikut seluruh nilainya kosong atau bukan numerik: "
+            + ", ".join(missing_columns)
+            + ". Periksa file dataset sebelum training."
+        )
+    class_counts = y.value_counts().reindex([0, 1, 2], fill_value=0)
+    if (class_counts < 2).any():
+        raise ValueError(
+            "Setiap kelas target (0, 1, 2) harus memiliki minimal dua baris agar "
+            "pembagian data stratified dapat dilakukan. Distribusi saat ini: "
+            + str(class_counts.to_dict())
+        )
 
     # Keep the same feature order for training and web inference.
     feature_names = X.columns.tolist()
@@ -70,7 +86,7 @@ def main():
             solver="adam",
             alpha=0.001,
             learning_rate_init=0.001,
-            max_iter=50,
+            max_iter=200,
             early_stopping=True,
             validation_fraction=0.1,
             random_state=42,
