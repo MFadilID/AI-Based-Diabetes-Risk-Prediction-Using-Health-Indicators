@@ -257,10 +257,22 @@ if not all(path.exists() for path in required_models.values()) or not METRICS_PA
     st.info("Model belum tersedia. Pastikan dataset sudah ditempatkan di `data/raw/`, lalu jalankan `python src/train.py` dari folder proyek.")
     st.stop()
 
-models = {name: joblib.load(path) for name, path in required_models.items()}
-with open(METRICS_PATH, encoding="utf-8") as f:
-    metadata = json.load(f)
-features = metadata["features"]
+try:
+    models = {name: joblib.load(path) for name, path in required_models.items()}
+    with open(METRICS_PATH, encoding="utf-8") as f:
+        metadata = json.load(f)
+except Exception as exc:
+    st.error(f"Gagal memuat model atau laporan evaluasi: {exc}")
+    st.stop()
+
+features = metadata.get("features", [])
+if not isinstance(features, list) or not features or len(features) != len(set(features)):
+    st.error("Daftar fitur pada reports/metrics.json tidak valid. Jalankan ulang training.")
+    st.stop()
+if not isinstance(metadata.get("metrics"), dict):
+    st.error("Struktur metrik tidak valid. Jalankan ulang training melalui src/train.py.")
+    st.stop()
+
 labels = {0: "Tidak diabetes", 1: "Prediabetes", 2: "Diabetes"}
 
 # ---------- Reusable page header ----------
@@ -280,13 +292,20 @@ def section(title, subtitle):
 def metric_table():
     rows = []
     for model_name, scores in metadata["metrics"].items():
+        required_scores = ["accuracy", "precision_macro", "recall_macro", "f1_macro"]
+        if not all(key in scores for key in required_scores):
+            continue
         rows.append({
             "Model": model_name,
-            "Accuracy": scores["accuracy"],
-            "Precision (Macro)": scores["precision_macro"],
-            "Recall (Macro)": scores["recall_macro"],
-            "F1-score (Macro)": scores["f1_macro"],
+            "Accuracy": float(scores["accuracy"]),
+            "Precision (Macro)": float(scores["precision_macro"]),
+            "Recall (Macro)": float(scores["recall_macro"]),
+            "F1-score (Macro)": float(scores["f1_macro"]),
         })
+    if not rows:
+        return pd.DataFrame(
+            columns=["Accuracy", "Precision (Macro)", "Recall (Macro)", "F1-score (Macro)"]
+        )
     return pd.DataFrame(rows).set_index("Model")
 
 
@@ -371,40 +390,62 @@ elif page == "Prediksi":
         submitted = st.form_submit_button("✨  Jalankan analisis", use_container_width=True)
 
     if submitted:
-        row = pd.DataFrame([[values.get(f, 0) for f in features]], columns=features)
-        chosen = list(models) if model_choice == "Bandingkan ketiganya" else [model_choice]
-        st.markdown(" ")
-        st.markdown("## Hasil analisis")
-        st.caption("Hasil berikut merupakan keluaran model berdasarkan pola yang dipelajari dari dataset.")
-        result_cols = st.columns(len(chosen))
-        for col, name in zip(result_cols, chosen):
-            model = models[name]
-            pred = int(model.predict(row)[0])
-            probs = model.predict_proba(row)[0] if hasattr(model, "predict_proba") else None
-            with col:
-                st.markdown(
-                    f'<div class="dg-result"><div class="dg-result-title">{name}</div>'
-                    f'<div class="dg-result-value">{labels.get(pred, str(pred))}</div>'
-                    f'<div class="dg-small">Kelas keluaran model</div></div>',
-                    unsafe_allow_html=True,
+        missing_features = [feature for feature in features if feature not in values]
+        if missing_features:
+            st.error(
+                "Form belum menyediakan seluruh fitur yang dibutuhkan model: "
+                + ", ".join(missing_features)
+                + ". Periksa kesesuaian form dengan dataset dan latih ulang model."
+            )
+        else:
+            try:
+                row = pd.DataFrame(
+                    [{feature: values[feature] for feature in features}],
+                    columns=features,
                 )
-                if probs is not None:
-                    prob_df = pd.DataFrame({"Output model": probs}, index=[labels[i] for i in range(len(probs))])
-                    st.bar_chart(prob_df, height=180)
-        st.markdown('<div class="dg-note">Probabilitas di atas adalah skor keluaran model, bukan peluang klinis atau diagnosis seseorang. Konsultasikan kondisi kesehatan dengan tenaga medis.</div>', unsafe_allow_html=True)
+                row = row.apply(pd.to_numeric, errors="raise")
+                if row.isna().any().any():
+                    raise ValueError("Input masih mengandung nilai kosong.")
+                chosen = list(models) if model_choice == "Bandingkan ketiganya" else [model_choice]
+                st.markdown(" ")
+                st.markdown("## Hasil analisis")
+                st.caption("Hasil berikut merupakan keluaran model berdasarkan pola yang dipelajari dari dataset.")
+                result_cols = st.columns(len(chosen))
+                for col, name in zip(result_cols, chosen):
+                    model = models[name]
+                    pred = int(model.predict(row)[0])
+                    probs = model.predict_proba(row)[0] if hasattr(model, "predict_proba") else None
+                    with col:
+                        st.markdown(
+                            f'<div class="dg-result"><div class="dg-result-title">{name}</div>'
+                            f'<div class="dg-result-value">{labels.get(pred, str(pred))}</div>'
+                            f'<div class="dg-small">Kelas keluaran model</div></div>',
+                            unsafe_allow_html=True,
+                        )
+                        if probs is not None:
+                            class_ids = getattr(model, "classes_", list(range(len(probs))))
+                            probability_labels = [labels.get(int(class_id), str(class_id)) for class_id in class_ids]
+                            prob_df = pd.DataFrame({"Output model": probs}, index=probability_labels)
+                            st.bar_chart(prob_df, height=180)
+                st.markdown('<div class="dg-note">Probabilitas di atas adalah skor keluaran model, bukan peluang klinis atau diagnosis seseorang. Konsultasikan kondisi kesehatan dengan tenaga medis.</div>', unsafe_allow_html=True)
+            except Exception as exc:
+                st.error(f"Prediksi gagal dijalankan: {exc}")
 
 elif page == "Evaluasi Model":
     hero("MODEL PERFORMANCE", "Evaluasi dan perbandingan", "Bandingkan performa MLP, Random Forest, dan XGBoost menggunakan metrik evaluasi pada data uji.", "ACCURACY  ·  PRECISION  ·  RECALL  ·  F1-SCORE")
     comparison_df = metric_table()
-    best_name = comparison_df["F1-score (Macro)"].idxmax()
-    x1, x2, x3 = st.columns(3)
-    x1.metric("Model dengan F1 tertinggi", best_name)
-    x2.metric("F1-score (Macro)", f"{comparison_df.loc[best_name, 'F1-score (Macro)']:.3f}")
-    x3.metric("Data uji", f"{metadata.get('test_rows', 0):,}")
-    section("Ringkasan metrik", "Nilai lebih tinggi menunjukkan performa yang lebih baik pada metrik tersebut.")
-    st.dataframe(comparison_df.style.format("{:.4f}"), use_container_width=True)
-    section("Visualisasi performa", "Perbandingan accuracy dan macro F1-score.")
-    st.bar_chart(comparison_df[["Accuracy", "F1-score (Macro)"]], height=300)
+    if comparison_df.empty:
+        st.warning("Metrik evaluasi belum tersedia atau formatnya tidak lengkap. Jalankan ulang python src/train.py.")
+    else:
+        best_name = comparison_df["F1-score (Macro)"].idxmax()
+        x1, x2, x3 = st.columns(3)
+        x1.metric("Model dengan F1 tertinggi", best_name)
+        x2.metric("F1-score (Macro)", f"{comparison_df.loc[best_name, 'F1-score (Macro)']:.3f}")
+        x3.metric("Data uji", f"{metadata.get('test_rows', 0):,}")
+        section("Ringkasan metrik", "Nilai lebih tinggi menunjukkan performa yang lebih baik pada metrik tersebut.")
+        st.dataframe(comparison_df.style.format("{:.4f}"), use_container_width=True)
+        section("Visualisasi performa", "Perbandingan accuracy dan macro F1-score.")
+        st.bar_chart(comparison_df[["Accuracy", "F1-score (Macro)"]], height=300)
     st.markdown('<div class="dg-note">Karena distribusi kelas target dapat tidak seimbang, jangan menilai model hanya dari accuracy. Perhatikan juga macro precision, macro recall, macro F1-score, dan confusion matrix.</div>', unsafe_allow_html=True)
     with st.expander("Lihat classification report dan confusion matrix"):
         for name, scores in metadata["metrics"].items():

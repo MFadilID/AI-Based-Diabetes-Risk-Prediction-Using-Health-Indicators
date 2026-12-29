@@ -1,0 +1,54 @@
+name: DiabetesGuard AI checks
+
+on:
+  push:
+    paths:
+      - "DiabetesGuard-AI/**"
+      - ".github/workflows/diabetesguard-ci.yml"
+  pull_request:
+    paths:
+      - "DiabetesGuard-AI/**"
+      - ".github/workflows/diabetesguard-ci.yml"
+
+jobs:
+  syntax-and-structure:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DiabetesGuard-AI
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Python syntax
+        run: python -m py_compile app/main.py src/train.py
+      - name: Check required project files
+        run: |
+          test -f README.md
+          test -f requirements.txt
+          test -f app/main.py
+          test -f src/train.py
+          test -f data/raw/README.md
+      - name: Check training and inference feature contract
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import ast
+
+          app = Path("app/main.py").read_text(encoding="utf-8")
+          train = Path("src/train.py").read_text(encoding="utf-8")
+          tree = ast.parse(train)
+          assert "Diabetes_012" in train or "TARGET_CANDIDATES" in train
+          assert "train_test_split" in train
+          assert "classification_report" in train
+          assert "confusion_matrix" in train
+          assert "MLPClassifier" in train
+          assert "RandomForestClassifier" in train
+          assert "XGBClassifier" in train
+          assert "predict_proba" in app
+          assert "features" in app
+          print("Static project contract checks passed.")
+          PY

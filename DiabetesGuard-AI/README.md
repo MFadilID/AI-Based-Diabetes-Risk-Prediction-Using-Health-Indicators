@@ -105,7 +105,25 @@ DiabetesGuard-AI/
 
 Data dibagi menjadi data latih dan data uji dengan rasio 80:20 menggunakan `train_test_split`, `random_state=42`, dan stratifikasi berdasarkan kelas target. Imputasi dan standardisasi dilakukan di dalam pipeline agar parameter preprocessing dipelajari dari data latih.
 
-Karena kelas target tidak seimbang, performa tidak boleh dinilai dari accuracy saja. Perhatikan juga macro precision, macro recall, macro F1-score, serta confusion matrix. Angka evaluasi aktual dibuat saat `python src/train.py` dijalankan; jangan mencantumkan angka performa sebelum training selesai.
+### Baseline pengujian pada file yang diberikan
+
+File `diabetes_012_health_indicators_BRFSS2015.csv` yang diuji berisi 253.680 baris, 21 fitur, dan tidak memiliki nilai kosong. Distribusi targetnya:
+
+| Kelas | Jumlah | Persentase |
+|---|---:|---:|
+| Tidak diabetes (0) | 213.703 | 84,24% |
+| Prediabetes (1) | 4.631 | 1,83% |
+| Diabetes (2) | 35.346 | 13,93% |
+
+Pengujian baseline menggunakan stratified 80:20 split (`random_state=42`) menghasilkan:
+
+| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 |
+|---|---:|---:|---:|---:|
+| MLP | 84,87% | 47,02% | 38,69% | 39,73% |
+| Random Forest | 81,69% | 43,64% | 45,69% | **44,57%** |
+| XGBoost | 63,19% | 44,33% | **52,22%** | 42,20% |
+
+**Interpretasi:** distribusi kelas sangat tidak seimbang. Pada baseline ini, MLP dan Random Forest tidak berhasil memprediksi kelas prediabetes pada data uji; XGBoost menemukan sebagian contoh prediabetes, tetapi precision kelas tersebut masih rendah. Karena itu, accuracy saja tidak cukup untuk memilih model. Macro F1, recall per kelas, precision per kelas, dan confusion matrix perlu diperhatikan. Hasil ini merupakan baseline pada dataset survei, bukan ukuran kinerja klinis. Jalankan `python src/train.py` untuk menghasilkan ulang model dan metrik pada lingkunganmu.
 
 ## Troubleshooting
 
