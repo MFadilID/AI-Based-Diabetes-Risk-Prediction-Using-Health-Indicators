@@ -1,0 +1,5 @@
+DiabetesGuard AI
+Muh. Fadil Idham | 202510370110127 | Health
+Dataset: CDC Diabetes Health Indicators (three-class Diabetes_012 file)
+Models: MLP and XGBoost
+Run: pip install -r requirements.txt; python src/train.py; streamlit run app/main.py
