@@ -1,5 +1,11 @@
 DiabetesGuard AI
-Muh. Fadil Idham | 202510370110127 | Health
-Dataset: CDC Diabetes Health Indicators (three-class Diabetes_012 file)
-Models: MLP and XGBoost
-Run: pip install -r requirements.txt; python src/train.py; streamlit run app/main.py
+Pemilik: Muh. Fadil Idham
+NIM: 202510370110127
+Tema: Health
+Dataset: CDC Diabetes Health Indicators (target tiga kelas: Diabetes_012)
+Algoritma: MLP, Random Forest, dan XGBoost
+Aplikasi: Streamlit
+Training: python src/train.py
+Menjalankan aplikasi: streamlit run app/main.py
+
+Catatan: proyek ini untuk edukasi, bukan alat diagnosis medis.
