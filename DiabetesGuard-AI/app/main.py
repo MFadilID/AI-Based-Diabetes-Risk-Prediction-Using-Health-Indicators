@@ -21,45 +21,205 @@ st.markdown(
     """
     <style>
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
-      :root { --dg-ink:#172b3a; --dg-muted:#6d8290; --dg-teal:#168c83; --dg-teal-dark:#0e6d68; --dg-mint:#e8f6f2; --dg-line:#e5eeef; }
-      html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-      .stApp { background:linear-gradient(180deg,#f5faf9 0%,#f7f9fc 52%,#f7f9fc 100%); color:var(--dg-ink); }
-      [data-testid="stHeader"] { background:rgba(247,250,250,.82); }
-      [data-testid="stSidebar"] { background:#102d38; border-right:1px solid rgba(255,255,255,.06); }
-      [data-testid="stSidebar"] * { color:#eaf5f4; }
-      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color:#b9d0d0; }
-      [data-testid="stSidebar"] [data-testid="stRadio"] label { padding:7px 10px; border-radius:10px; }
-      .block-container { max-width:1240px; padding-top:2rem; padding-bottom:3rem; }
-      h1,h2,h3 { font-family:'Manrope',sans-serif; letter-spacing:-.035em; color:var(--dg-ink); }
-      h1 { font-size:2.25rem !important; font-weight:800 !important; }
-      h2 { font-size:1.45rem !important; font-weight:750 !important; }
-      h3 { font-size:1.05rem !important; font-weight:700 !important; }
-      p, label, .stCaption { color:#506675; }
-      div[data-testid="stMetric"] { background:white; border:1px solid var(--dg-line); border-radius:18px; padding:17px 19px; box-shadow:0 5px 20px rgba(23,55,66,.035); }
-      div[data-testid="stMetricLabel"] { color:#708490; }
-      div[data-testid="stMetricValue"] { color:var(--dg-ink); font-family:'Manrope',sans-serif; font-weight:800; }
-      div[data-testid="stForm"] { background:white; border:1px solid var(--dg-line); padding:22px; border-radius:20px; box-shadow:0 8px 28px rgba(23,55,66,.045); }
-      .stButton>button, .stFormSubmitButton>button { border:0; border-radius:12px; padding:.68rem 1.25rem; background:linear-gradient(135deg,#15988b,#11776f); color:white; font-weight:700; box-shadow:0 6px 14px rgba(21,139,129,.18); transition:all .2s ease; }
-      .stButton>button:hover, .stFormSubmitButton>button:hover { transform:translateY(-1px); background:linear-gradient(135deg,#117f77,#0d655f); color:white; box-shadow:0 9px 18px rgba(21,139,129,.22); }
-      div[data-baseweb="select"]>div, div[data-baseweb="input"]>div { border-radius:11px; border-color:#dce7e8; background:#fbfdfd; }
-      div[data-testid="stExpander"] { border:1px solid var(--dg-line); border-radius:14px; background:white; }
-      .dg-hero { padding:28px 30px; border-radius:24px; background:radial-gradient(circle at 88% 10%,rgba(255,255,255,.19),transparent 26%),linear-gradient(120deg,#103e49 0%,#176d70 58%,#1b9287 100%); color:white; box-shadow:0 14px 35px rgba(16,77,83,.16); margin:4px 0 22px 0; }
-      .dg-hero h1 { color:white !important; margin:0 0 8px 0; }
-      .dg-hero p { color:#d5eeeb !important; margin:0; font-size:1rem; max-width:700px; }
-      .dg-eyebrow { color:#aee3dc; font-size:.75rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; margin-bottom:10px; }
-      .dg-pill { display:inline-block; background:rgba(225,255,250,.13); border:1px solid rgba(225,255,250,.22); color:#e6fffa; border-radius:99px; padding:6px 11px; font-size:.76rem; font-weight:700; margin-top:18px; }
-      .dg-section { margin:18px 0 10px 0; padding:13px 16px; border-left:4px solid #28a99b; border-radius:0 12px 12px 0; background:#edf8f6; }
-      .dg-section strong { color:#155b5a; font-size:1rem; }
-      .dg-section span { display:block; color:#6b8588; font-size:.83rem; margin-top:3px; }
-      .dg-note { background:#fff9e9; border:1px solid #f3e5bb; color:#80632c; border-radius:13px; padding:13px 16px; font-size:.86rem; line-height:1.55; }
-      .dg-result { border-radius:18px; padding:20px; background:#eaf7f3; border:1px solid #cdebe2; }
-      .dg-result-title { font-size:.78rem; color:#477c73; font-weight:800; text-transform:uppercase; letter-spacing:.09em; }
-      .dg-result-value { font-family:'Manrope',sans-serif; font-size:1.55rem; font-weight:800; color:#145d56; margin-top:5px; }
-      .dg-small { color:#78909a; font-size:.82rem; }
-      .dg-brand { font-family:'Manrope',sans-serif; font-weight:800; font-size:1.12rem; color:#fff; }
-      .dg-sidebar-sub { font-size:.76rem; color:#a8c2c4 !important; margin-top:-4px; }
-      #MainMenu, footer { visibility:hidden; }
-      @media (max-width: 760px) { .block-container{padding:1rem;} .dg-hero{padding:22px;} h1{font-size:1.7rem !important;} }
+
+      :root {
+        --dg-ink: #18313b;
+        --dg-muted: #70838b;
+        --dg-teal: #168b80;
+        --dg-teal-deep: #116d67;
+        --dg-mint: #eaf6f3;
+        --dg-line: #e6edef;
+        --dg-card: #ffffff;
+        color-scheme: light;
+      }
+
+      html, body, [class*="css"] { font-family: 'DM Sans', sans-serif; }
+      .stApp {
+        background: #f6f9f9;
+        color: var(--dg-ink);
+      }
+      [data-testid="stHeader"] { background: rgba(246,249,249,.94); }
+      [data-testid="stSidebar"] {
+        background: #12333b;
+        border-right: 1px solid rgba(255,255,255,.06);
+      }
+      [data-testid="stSidebar"] * { color: #edf7f5; }
+      [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+        color: #bdd0d0;
+      }
+      [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        border-radius: 11px;
+        padding: 8px 10px;
+        transition: background .18s ease;
+      }
+      [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+        background: rgba(255,255,255,.08);
+      }
+
+      .block-container {
+        max-width: 1190px;
+        padding-top: 2.1rem;
+        padding-bottom: 3.5rem;
+      }
+      h1, h2, h3 {
+        font-family: 'Manrope', sans-serif;
+        color: var(--dg-ink);
+        letter-spacing: -.035em;
+      }
+      h1 { font-size: 2.12rem !important; font-weight: 800 !important; line-height: 1.18 !important; }
+      h2 { font-size: 1.42rem !important; font-weight: 750 !important; }
+      h3 { font-size: 1.04rem !important; font-weight: 700 !important; }
+      p, label, .stCaption { color: #526a73; }
+
+      /* Consistent light controls (prevents dark dropdowns on dark OS/browser themes). */
+      div[data-baseweb="select"] > div,
+      div[data-baseweb="input"] > div,
+      div[data-baseweb="textarea"] > div {
+        background: #ffffff !important;
+        color: #213942 !important;
+        border: 1px solid #dce7e9 !important;
+        border-radius: 12px !important;
+        box-shadow: none !important;
+        min-height: 44px;
+      }
+      div[data-baseweb="select"] *,
+      div[data-baseweb="input"] *,
+      div[data-baseweb="textarea"] * {
+        color: #213942 !important;
+      }
+      div[data-baseweb="popover"] > div,
+      ul[role="listbox"] {
+        background: #ffffff !important;
+        border: 1px solid #e1e9eb !important;
+        border-radius: 12px !important;
+        box-shadow: 0 14px 36px rgba(22,48,57,.13) !important;
+      }
+      li[role="option"] { color: #213942 !important; }
+      li[role="option"]:hover { background: #edf7f5 !important; }
+      input, textarea { color: #213942 !important; }
+      div[data-testid="stSlider"] [data-baseweb="slider"] { padding-top: 7px; }
+
+      div[data-testid="stMetric"] {
+        background: #fff;
+        border: 1px solid var(--dg-line);
+        border-radius: 17px;
+        padding: 17px 19px;
+        box-shadow: 0 4px 16px rgba(24,49,59,.035);
+      }
+      div[data-testid="stMetricLabel"] { color: var(--dg-muted); }
+      div[data-testid="stMetricValue"] {
+        color: var(--dg-ink);
+        font-family: 'Manrope', sans-serif;
+        font-weight: 800;
+      }
+      div[data-testid="stForm"] {
+        background: #fff;
+        border: 1px solid var(--dg-line);
+        padding: 25px 26px;
+        border-radius: 22px;
+        box-shadow: 0 8px 26px rgba(24,49,59,.035);
+      }
+      .stButton > button, .stFormSubmitButton > button {
+        border: 0;
+        border-radius: 12px;
+        min-height: 45px;
+        padding: .68rem 1.3rem;
+        background: linear-gradient(135deg, #168f83, #116f69);
+        color: #fff !important;
+        font-weight: 700;
+        box-shadow: 0 5px 13px rgba(21,139,129,.15);
+        transition: transform .18s ease, box-shadow .18s ease;
+      }
+      .stButton > button:hover, .stFormSubmitButton > button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 17px rgba(21,139,129,.2);
+        color: #fff !important;
+      }
+      div[data-testid="stExpander"] {
+        border: 1px solid var(--dg-line);
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      .dg-hero {
+        padding: 29px 31px;
+        border-radius: 23px;
+        background: linear-gradient(118deg, #123b45 0%, #176d70 58%, #218d83 100%);
+        color: #fff;
+        box-shadow: 0 12px 30px rgba(16,77,83,.12);
+        margin: 4px 0 25px 0;
+      }
+      .dg-hero h1 { color: #fff !important; margin: 0 0 9px 0; }
+      .dg-hero p { color: #d9efec !important; margin: 0; font-size: .98rem; max-width: 720px; line-height: 1.65; }
+      .dg-eyebrow {
+        color: #b8e6df;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        margin-bottom: 11px;
+      }
+      .dg-pill {
+        display: inline-block;
+        background: rgba(225,255,250,.12);
+        border: 1px solid rgba(225,255,250,.2);
+        color: #effffb;
+        border-radius: 99px;
+        padding: 6px 11px;
+        font-size: .72rem;
+        font-weight: 700;
+        margin-top: 17px;
+      }
+      .dg-section {
+        margin: 23px 0 13px 0;
+        padding: 13px 16px;
+        border: 1px solid #e3efed;
+        border-left: 4px solid #28a99b;
+        border-radius: 0 13px 13px 0;
+        background: #f0f8f6;
+      }
+      .dg-section strong { color: #175d59; font-size: .98rem; }
+      .dg-section span { display: block; color: #71888a; font-size: .81rem; margin-top: 4px; line-height: 1.5; }
+      .dg-note {
+        background: #fffaf0;
+        border: 1px solid #f1e7ca;
+        color: #80683a;
+        border-radius: 13px;
+        padding: 13px 16px;
+        font-size: .84rem;
+        line-height: 1.6;
+      }
+      .dg-result {
+        border-radius: 17px;
+        padding: 20px;
+        background: #eff8f5;
+        border: 1px solid #d5ebe4;
+      }
+      .dg-result-title {
+        font-size: .75rem;
+        color: #477c73;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .09em;
+      }
+      .dg-result-value {
+        font-family: 'Manrope', sans-serif;
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: #145d56;
+        margin-top: 5px;
+      }
+      .dg-small { color: #78909a; font-size: .8rem; }
+      .dg-brand { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.1rem; color: #fff; }
+      .dg-sidebar-sub { font-size: .73rem; color: #a8c2c4 !important; margin-top: -4px; letter-spacing: .04em; }
+      #MainMenu, footer { visibility: hidden; }
+
+      @media (max-width: 760px) {
+        .block-container { padding: 1rem 1rem 2.5rem; }
+        .dg-hero { padding: 22px; border-radius: 18px; }
+        h1 { font-size: 1.7rem !important; }
+        div[data-testid="stForm"] { padding: 17px; }
+      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -192,7 +352,7 @@ elif page == "Prediksi":
             values["PhysHlth"] = st.slider("Hari kesehatan fisik kurang baik", 0, 30, 0, help="Jumlah hari dalam 30 hari terakhir.")
         section("02 · Riwayat dan kebiasaan", "Pilih jawaban yang paling sesuai dengan informasi yang diketahui.")
         binary_keys = ["HighBP", "HighChol", "CholCheck", "Smoker", "Stroke", "HeartDiseaseorAttack", "PhysActivity", "Fruits", "Veggies", "HvyAlcoholConsump", "AnyHealthcare", "NoDocbcCost", "DiffWalk", "Sex"]
-        cols = st.columns(2)
+        cols = st.columns(2, gap="large")
         for idx, key in enumerate(binary_keys):
             label, no_label, yes_label = binary[key]
             with cols[idx % 2]:
