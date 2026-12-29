@@ -21,6 +21,7 @@ env/
 # Data and generated artifacts
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/*.csv
 models/*
 !models/.gitkeep
 reports/*
