@@ -170,6 +170,14 @@ def main():
         "dataset_rows_used": int(len(X)),
         "train_rows": int(len(X_train)),
         "test_rows": int(len(X_test)),
+        "class_distribution": {
+            str(int(class_id)): int(count)
+            for class_id, count in class_counts.items()
+        },
+        "class_distribution_percent": {
+            str(int(class_id)): float(count / len(y) * 100)
+            for class_id, count in class_counts.items()
+        },
         "metrics": results
     }
     with open(REPORT_DIR / "metrics.json", "w", encoding="utf-8") as f:
