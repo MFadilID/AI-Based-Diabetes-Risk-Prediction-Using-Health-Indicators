@@ -18,14 +18,25 @@ env/
 # Streamlit
 .streamlit/secrets.toml
 
-# Data and generated artifacts
+# Dataset files are intentionally tracked in data/raw
+# (keep this folder available even if datasets are later removed)
 data/raw/*
 !data/raw/.gitkeep
 !data/raw/*.csv
+!data/raw/README.md
+
+# Model artifacts: allow small joblib files, exclude oversized Random Forest
 models/*
 !models/.gitkeep
+!models/README.md
+!models/*.joblib
+models/random_forest_model.joblib
+
+# Evaluation report
 reports/*
 !reports/.gitkeep
+!reports/README.md
+!reports/metrics.json
 
 # OS
 .DS_Store
