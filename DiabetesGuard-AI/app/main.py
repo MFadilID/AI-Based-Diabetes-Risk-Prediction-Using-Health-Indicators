@@ -292,13 +292,20 @@ def section(title, subtitle):
 def metric_table():
     rows = []
     for model_name, scores in metadata["metrics"].items():
+        required_scores = ["accuracy", "precision_macro", "recall_macro", "f1_macro"]
+        if not all(key in scores for key in required_scores):
+            continue
         rows.append({
             "Model": model_name,
-            "Accuracy": scores["accuracy"],
-            "Precision (Macro)": scores["precision_macro"],
-            "Recall (Macro)": scores["recall_macro"],
-            "F1-score (Macro)": scores["f1_macro"],
+            "Accuracy": float(scores["accuracy"]),
+            "Precision (Macro)": float(scores["precision_macro"]),
+            "Recall (Macro)": float(scores["recall_macro"]),
+            "F1-score (Macro)": float(scores["f1_macro"]),
         })
+    if not rows:
+        return pd.DataFrame(
+            columns=["Accuracy", "Precision (Macro)", "Recall (Macro)", "F1-score (Macro)"]
+        )
     return pd.DataFrame(rows).set_index("Model")
 
 
@@ -427,15 +434,18 @@ elif page == "Prediksi":
 elif page == "Evaluasi Model":
     hero("MODEL PERFORMANCE", "Evaluasi dan perbandingan", "Bandingkan performa MLP, Random Forest, dan XGBoost menggunakan metrik evaluasi pada data uji.", "ACCURACY  ·  PRECISION  ·  RECALL  ·  F1-SCORE")
     comparison_df = metric_table()
-    best_name = comparison_df["F1-score (Macro)"].idxmax()
-    x1, x2, x3 = st.columns(3)
-    x1.metric("Model dengan F1 tertinggi", best_name)
-    x2.metric("F1-score (Macro)", f"{comparison_df.loc[best_name, 'F1-score (Macro)']:.3f}")
-    x3.metric("Data uji", f"{metadata.get('test_rows', 0):,}")
-    section("Ringkasan metrik", "Nilai lebih tinggi menunjukkan performa yang lebih baik pada metrik tersebut.")
-    st.dataframe(comparison_df.style.format("{:.4f}"), use_container_width=True)
-    section("Visualisasi performa", "Perbandingan accuracy dan macro F1-score.")
-    st.bar_chart(comparison_df[["Accuracy", "F1-score (Macro)"]], height=300)
+    if comparison_df.empty:
+        st.warning("Metrik evaluasi belum tersedia atau formatnya tidak lengkap. Jalankan ulang python src/train.py.")
+    else:
+        best_name = comparison_df["F1-score (Macro)"].idxmax()
+        x1, x2, x3 = st.columns(3)
+        x1.metric("Model dengan F1 tertinggi", best_name)
+        x2.metric("F1-score (Macro)", f"{comparison_df.loc[best_name, 'F1-score (Macro)']:.3f}")
+        x3.metric("Data uji", f"{metadata.get('test_rows', 0):,}")
+        section("Ringkasan metrik", "Nilai lebih tinggi menunjukkan performa yang lebih baik pada metrik tersebut.")
+        st.dataframe(comparison_df.style.format("{:.4f}"), use_container_width=True)
+        section("Visualisasi performa", "Perbandingan accuracy dan macro F1-score.")
+        st.bar_chart(comparison_df[["Accuracy", "F1-score (Macro)"]], height=300)
     st.markdown('<div class="dg-note">Karena distribusi kelas target dapat tidak seimbang, jangan menilai model hanya dari accuracy. Perhatikan juga macro precision, macro recall, macro F1-score, dan confusion matrix.</div>', unsafe_allow_html=True)
     with st.expander("Lihat classification report dan confusion matrix"):
         for name, scores in metadata["metrics"].items():
