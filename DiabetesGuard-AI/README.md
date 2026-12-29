@@ -11,80 +11,86 @@ DiabetesGuard AI adalah aplikasi edukasi berbasis machine learning untuk mempela
 > **Batasan medis:** aplikasi ini hanya untuk pembelajaran dan demonstrasi. Hasilnya bukan diagnosis, bukan saran pengobatan, dan tidak boleh digunakan untuk mengambil keputusan medis. Dataset berasal dari survei kesehatan Amerika Serikat dan belum divalidasi untuk populasi Indonesia.
 
 ## Model machine learning
-
-Tiga algoritma dilatih dan dibandingkan:
-
-1. **MLP (Multi-Layer Perceptron):** jaringan saraf tiruan feed-forward. Pipeline menggunakan imputasi median dan standardisasi fitur.
+1. **MLP (Multi-Layer Perceptron):** jaringan saraf tiruan feed-forward dengan imputasi median dan standardisasi fitur.
 2. **Random Forest:** ensemble pohon keputusan dengan pembobotan kelas.
 3. **XGBoost:** gradient-boosted decision trees dengan bobot sampel untuk membantu menangani ketidakseimbangan kelas.
 
-Target dataset `Diabetes_012`:
+Target utama `Diabetes_012`:
 - `0` — Tidak diabetes
 - `1` — Prediabetes
 - `2` — Diabetes
 
 ## Dataset
+Repository menyediakan tiga file CSV di `data/raw/`:
+- `diabetes_012_health_indicators_BRFSS2015.csv` — dataset tiga kelas; **digunakan oleh script training saat ini**.
+- `diabetes_binary_health_indicators_BRFSS2015.csv` — dataset alternatif klasifikasi biner.
+- `diabetes_binary_5050split_health_indicators_BRFSS2015.csv` — dataset alternatif biner dengan distribusi kelas seimbang.
 
-Gunakan file tiga kelas bernama:
-
-`diabetes_012_health_indicators_BRFSS2015.csv`
-
-Sumber dataset:
+Sumber dan referensi:
 - [UCI Machine Learning Repository — CDC Diabetes Health Indicators](https://archive.ics.uci.edu/dataset/891/cdc+diabetes+health+indicators)
 - [Kaggle — Diabetes Health Indicators Dataset](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset)
 
-Letakkan file CSV pada folder:
-
-`data/raw/diabetes_012_health_indicators_BRFSS2015.csv`
-
-Dataset tidak disertakan di repository. Pastikan kamu memeriksa ketentuan lisensi dan redistribusi dari sumber dataset sebelum membagikan salinannya.
+Perhatikan ketentuan lisensi dan redistribusi sumber dataset sebelum menggunakan atau membagikan ulang file.
 
 ## Instalasi dan menjalankan aplikasi (Windows)
-
-Buka terminal pada folder `DiabetesGuard-AI`, lalu jalankan:
+Buka terminal pada folder `DiabetesGuard-AI`:
 
 ```powershell
-py -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-Jika PowerShell memblokir aktivasi environment, jalankan terminal Command Prompt dan gunakan:
+Jika PowerShell memblokir aktivasi environment, gunakan Command Prompt:
 
 ```bat
 .venv\Scripts\activate.bat
 ```
 
-Setelah dataset diletakkan di `data/raw/`, latih semua model:
+Latih semua model dan hasilkan metrik:
 
 ```powershell
 python src/train.py
 ```
 
-Jika training berhasil, tiga file model akan dibuat di `models/` dan laporan evaluasi di `reports/metrics.json`. Selanjutnya jalankan website:
+Training menghasilkan:
+- `models/mlp_model.joblib`
+- `models/random_forest_model.joblib`
+- `models/xgboost_model.joblib`
+- `reports/metrics.json`
+
+Kemudian jalankan aplikasi:
 
 ```powershell
 streamlit run app/main.py
 ```
 
-Streamlit akan menampilkan alamat lokal untuk membuka aplikasi di browser.
+## Mengelola model dan laporan
+File `.joblib` adalah artefak biner hasil training, bukan source code. Ukur ukuran file sebelum mengunggah:
+
+```powershell
+Get-ChildItem models,reports -Recurse -File | Select-Object FullName,@{N="MB";E={[math]::Round($_.Length/1MB,2)}}
+```
+
+GitHub menerima file biasa melalui Git hingga 100 MiB per file. File di atas batas tersebut perlu Git LFS atau penyimpanan eksternal. Jangan mencoba mengunggah `random_forest_model.joblib` yang berukuran sekitar 1,2 GB sebagai file Git biasa. File model yang lebih kecil boleh diunggah jika ukurannya di bawah 100 MiB.
+
+Setelah training selesai, `reports/metrics.json` dapat diunggah ke repository. Panduan rinci tersedia di:
+- [models/README.md](models/README.md)
+- [reports/README.md](reports/README.md)
 
 ## Struktur proyek
-
 ```text
 DiabetesGuard-AI/
 ├── app/
-│   └── main.py                 # Dashboard Streamlit dan prediksi
+│   └── main.py
 ├── data/
-│   └── raw/
-│       └── README.md           # Petunjuk penempatan dataset
-├── models/                     # Model hasil training (tidak di-commit)
-├── reports/                    # Metrik hasil evaluasi (tidak di-commit)
+│   └── raw/                 # Tiga dataset CSV
+├── models/                  # Model hasil training
+├── reports/                 # metrics.json
 ├── src/
-│   └── train.py                # Training dan evaluasi tiga model
+│   └── train.py
 ├── .streamlit/
-│   └── config.toml             # Tema Streamlit
 ├── .gitignore
 ├── LICENSE
 ├── PROJECT_INFO.txt
@@ -93,21 +99,17 @@ DiabetesGuard-AI/
 ```
 
 ## Alur sistem
-
-1. Pengguna mengisi indikator kesehatan melalui halaman **Prediksi**.
-2. Aplikasi menyusun input sesuai urutan fitur yang disimpan pada metadata training.
+1. Pengguna mengisi indikator kesehatan pada halaman **Prediksi**.
+2. Aplikasi menyusun input sesuai urutan fitur dari metadata training.
 3. Input diproses oleh pipeline model yang sudah dilatih.
 4. Pengguna dapat memilih MLP, Random Forest, XGBoost, atau membandingkan ketiganya.
 5. Aplikasi menampilkan kelas prediksi dan skor probabilitas keluaran model.
-6. Halaman **Evaluasi Model** menampilkan accuracy, macro precision, macro recall, macro F1-score, classification report, dan confusion matrix.
+6. Halaman **Evaluasi Model** menampilkan metrik dan visualisasi evaluasi jika laporan tersedia.
 
-## Metode evaluasi
+## Evaluasi
+Pembagian data pada script menggunakan train-test split 80:20, `random_state=42`, dan stratifikasi target. Imputasi dan standardisasi dilakukan di pipeline agar parameter preprocessing dipelajari dari data latih.
 
-Data dibagi menjadi data latih dan data uji dengan rasio 80:20 menggunakan `train_test_split`, `random_state=42`, dan stratifikasi berdasarkan kelas target. Imputasi dan standardisasi dilakukan di dalam pipeline agar parameter preprocessing dipelajari dari data latih.
-
-### Baseline pengujian pada file yang diberikan
-
-File `diabetes_012_health_indicators_BRFSS2015.csv` yang diuji berisi 253.680 baris, 21 fitur, dan tidak memiliki nilai kosong. Distribusi targetnya:
+Distribusi kelas pada dataset tiga kelas yang digunakan dalam pengujian sebelumnya:
 
 | Kelas | Jumlah | Persentase |
 |---|---:|---:|
@@ -115,23 +117,13 @@ File `diabetes_012_health_indicators_BRFSS2015.csv` yang diuji berisi 253.680 ba
 | Prediabetes (1) | 4.631 | 1,83% |
 | Diabetes (2) | 35.346 | 13,93% |
 
-Pengujian baseline menggunakan stratified 80:20 split (`random_state=42`) menghasilkan:
-
-| Model | Accuracy | Macro Precision | Macro Recall | Macro F1 |
-|---|---:|---:|---:|---:|
-| MLP | 84,87% | 47,02% | 38,69% | 39,73% |
-| Random Forest | 81,69% | 43,64% | 45,69% | **44,57%** |
-| XGBoost | 63,19% | 44,33% | **52,22%** | 42,20% |
-
-**Interpretasi:** distribusi kelas sangat tidak seimbang. Pada baseline ini, MLP dan Random Forest tidak berhasil memprediksi kelas prediabetes pada data uji; XGBoost menemukan sebagian contoh prediabetes, tetapi precision kelas tersebut masih rendah. Karena itu, accuracy saja tidak cukup untuk memilih model. Macro F1, recall per kelas, precision per kelas, dan confusion matrix perlu diperhatikan. Hasil ini merupakan baseline pada dataset survei, bukan ukuran kinerja klinis. Jalankan `python src/train.py` untuk menghasilkan ulang model dan metrik pada lingkunganmu.
+Angka performa baseline sebelumnya bukan hasil training terbaru. Hasil yang dihasilkan dari lingkunganmu setelah menjalankan `python src/train.py` disimpan ke `reports/metrics.json` dan menjadi acuan evaluasi terbaru. Karena kelas tidak seimbang, perhatikan macro precision, macro recall, macro F1, classification report, dan confusion matrix; jangan menilai model dari accuracy saja.
 
 ## Troubleshooting
+- **Dataset tidak ditemukan:** pastikan file tiga kelas berada di `data/raw/` dengan nama tepat.
+- **Kolom target tidak ditemukan:** gunakan dataset utama dengan kolom `Diabetes_012`.
+- **Model belum tersedia:** jalankan `python src/train.py` sampai selesai.
+- **Dependensi gagal dipasang:** pastikan virtual environment aktif dan gunakan versi Python yang kompatibel dengan paket di `requirements.txt`.
 
-- **Dataset tidak ditemukan:** periksa nama file dan pastikan berada di `data/raw/`.
-- **Kolom target tidak ditemukan:** pastikan menggunakan CSV tiga kelas yang memiliki kolom `Diabetes_012` (atau salah satu variasi nama target yang didukung script).
-- **Model belum tersedia di website:** jalankan training sampai selesai terlebih dahulu.
-- **Dependensi gagal dipasang:** pastikan environment virtual aktif dan gunakan versi Python yang didukung oleh paket scikit-learn dan XGBoost.
-
-## Referensi dataset
-
+## Referensi
 CDC Diabetes Health Indicators [Dataset]. (2017). UCI Machine Learning Repository. https://doi.org/10.24432/C53919.
